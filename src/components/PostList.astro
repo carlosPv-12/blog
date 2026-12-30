@@ -1,25 +1,17 @@
 ---
 import { t, path, slugs, type Lang } from '../data/site';
 import { slugOf, formatDate, readingMinutes, type Post } from '../lib/posts';
-interface Props { posts: Post[]; lang: Lang; empty: string; heading?: 'h2' | 'h3' }
-const { posts, lang, empty, heading = 'h2' } = Astro.props;
-const H = heading;
+interface Props { posts: Post[]; lang: Lang; empty: string }
+const { posts, lang, empty } = Astro.props;
 ---
-{posts.length === 0 ? (
-  <p class="empty">{empty}</p>
-) : (
-  <ul class="posts">
+{posts.length === 0 ? <p class="vacio">{empty}</p> : (
+  <ul class="lista">
     {posts.map((p) => (
       <li>
-        <time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date, lang)}</time>
+        <h2><a href={path(lang, slugs[lang][p.data.type], slugOf(p))}>{p.data.title}</a></h2>
         <div>
-          <H><a href={path(lang, slugs[lang][p.data.type], slugOf(p))}>{p.data.title}</a></H>
           <p>{p.data.description}</p>
-          <p class="meta">
-            <span>{t[lang].minutes(readingMinutes(p.body))}</span>
-            {p.data.tags.map((tag) => <span class="tag">{tag}</span>)}
-            {p.data.draft && <span class="tag draft">{t[lang].draft}</span>}
-          </p>
+          <p class="meta">{formatDate(p.data.date, lang)}, {t[lang].minutes(readingMinutes(p.body))}{p.data.draft && ` (${t[lang].draft})`}</p>
         </div>
       </li>
     ))}

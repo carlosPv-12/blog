@@ -1,0 +1,79 @@
+---
+// Los pines suben mientras se mantiene pulsado y vuelven a tu progreso real al soltar.
+import { t, pins, updated, type Lang } from '../data/site';
+const { lang } = Astro.props as { lang: Lang };
+const s = t[lang].pins;
+const locale = lang === 'es' ? 'es-ES' : 'en-GB';
+const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(updated));
+const LARGO = [78, 60, 92, 54, 70];
+const datos = pins.map((p, i) => ({ nombre: p[lang], texto: p.done ? p.unit[lang](p.done, p.total) : s.none, L: LARGO[i], p: Math.min(1, p.done / p.total), x: 48 + 140 * i }));
+const lift = (d: (typeof datos)[number], q = d.p) => (120 - d.L) * q;
+const mejor = [...datos].sort((a, b) => b.p - a.p)[0];
+const cero = datos.filter((d) => !d.p).map((d) => d.nombre);
+const estado = [mejor.p ? s.top(mejor.nombre) : '', cero.length ? s.zero(new Intl.ListFormat(locale).format(cero), cero.length) : ''].join(' ').trim();
+---
+<section class="pines b" data-open={s.open} data-back={s.back}>
+  <div>
+    <h2>{s.title}</h2>
+    <p>{s.text(day)}</p>
+    <button type="button" class="pulsa" aria-describedby="estado-pines">{s.hold}</button>
+    <p id="estado-pines" class="estado" aria-live="polite">{estado}</p>
+  </div>
+  <div>
+    <svg viewBox="0 0 700 290" role="img" aria-label={s.alt}>
+      <rect width="700" height="130" fill="#cfccc4" /><rect y="130" width="700" height="160" fill="#c08a3a" /><rect y="246" width="700" height="24" fill="#1d1b17" />
+      {datos.map((d) => (
+        <Fragment>
+          <rect x={d.x} y="14" width="44" height="238" fill="#1d1b17" />
+          <g class="m" data-r={(180 - d.L - lift(d)) / 100} data-s={(180 - d.L - lift(d, 1)) / 100} style={`transform-origin:0 14px;transform:scaleY(${(180 - d.L - lift(d)) / 100})`}>
+            <path d={`M${d.x + 22} 14l12 7-24 14 24 14-24 14 24 14-24 14 24 14-12 9`} fill="none" stroke="#cfccc4" stroke-width="3" vector-effect="non-scaling-stroke" />
+          </g>
+          <g class="k" data-r={-lift(d)} data-s={-lift(d, 1)} style={`transform:translateY(${-lift(d)}px)`}>
+            <rect x={d.x + 3} y={194 - d.L} width="38" height="55" rx="3" fill="#dfe1e1" />
+            <path d={`M${d.x + 3} ${250 - d.L}h38v${d.L - 16}a19 16 0 0 1-38 0Z`} fill="#edbf72" />
+          </g>
+        </Fragment>
+      ))}
+      <path d="M0 130H700" stroke="#b3261e" stroke-width="4" />
+    </svg>
+    <dl>{datos.map((d) => <div><dt>{d.nombre}</dt><dd>{d.texto}</dd></div>)}</dl>
+  </div>
+</section>
+
+<style>
+  .pines { padding-block: clamp(72px, 10vw, 150px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px 6vw; align-items: center; }
+  .pines p { max-width: 44ch; margin-top: 20px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .k, .m { transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .sube .k, .sube .m { transition: transform 0.9s cubic-bezier(0.3, 0.8, 0.3, 1); }
+  dl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; line-height: 1.25; margin-top: 6px; }
+  dt { font-weight: 750; font-size: clamp(14px, 1.3vw, 18px); }
+  dd { color: var(--gris); font-size: clamp(13px, 1.2vw, 16px); }
+  .pulsa { margin-top: 28px; min-height: 56px; padding: 14px 26px; border: 0; border-radius: 6px; background: var(--tinta); color: var(--claro); font: inherit; font-weight: 700; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .sube .pulsa { background: var(--laton); color: var(--tinta); }
+  .estado { min-height: 3.1em; }
+  @media (max-width: 900px) { .pines { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  // @ts-nocheck
+  const zona = document.querySelector('.pines');
+  if (zona) {
+    const bt = zona.querySelector('.pulsa'), est = zona.querySelector('.estado'), base = est.textContent;
+    let reloj;
+    const pulsa = (si) => {
+      if (zona.classList.contains('sube') === si) return;
+      zona.classList.toggle('sube', si);
+      const v = (e) => (si ? e.dataset.s : e.dataset.r);
+      zona.querySelectorAll('.k').forEach((e) => (e.style.transform = `translateY(${v(e)}px)`));
+      zona.querySelectorAll('.m').forEach((e) => (e.style.transform = `scaleY(${v(e)})`));
+      clearTimeout(reloj);
+      if (si) reloj = setTimeout(() => (est.textContent = zona.dataset.open), 800);
+      else { est.textContent = zona.dataset.back; reloj = setTimeout(() => (est.textContent = base), 4500); }
+    };
+    bt.addEventListener('pointerdown', (e) => { bt.setPointerCapture?.(e.pointerId); pulsa(true); });
+    for (const x of ['pointerup', 'pointercancel', 'blur', 'keyup']) bt.addEventListener(x, () => pulsa(false));
+    bt.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pulsa(true); } });
+    bt.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+</script>

@@ -1,0 +1,110 @@
+---
+// Portada: 45 imágenes de un candado que avanzan y retroceden con el scroll.
+import Menu from './Menu.astro';
+import { t, type Lang } from '../data/site';
+const { lang, leer } = Astro.props as { lang: Lang; leer?: string };
+const s = t[lang];
+---
+<header class="abre">
+  <div class="fija">
+    <canvas aria-hidden="true"></canvas>
+    <div class="arriba"><Menu lang={lang} /></div>
+    <h1 class="t" data-a="0" data-b=".17">{s.headline}</h1>
+    <p class="d" data-a="0" data-b=".17">{s.intro}</p>
+    <p class="pista sm" data-a="0" data-b=".12">{s.hint}</p>
+    <p class="d sm banda" data-a=".24" data-b=".77" aria-hidden="true">{s.hint}</p>
+    <p class="t sm" data-a=".24" data-b=".42">{s.phrases[0]}</p>
+    <p class="t sm" data-a=".49" data-b=".67">{s.phrases[1]}</p>
+    <div class="final sm">
+      <p class="t" data-a=".75" data-b="2">{s.phrases[2]}</p>
+      <p class="d" data-a=".82" data-b="2">{s.closing}{leer && <><br /><a href={leer}>{s.read}</a></>}</p>
+    </div>
+  </div>
+</header>
+
+<style>
+  .abre { position: relative; background: #a5a097; }
+  .fija { position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; background: #a5a097 url(/candado/00.webp) 50% 100% / cover no-repeat; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+  :global(.mov) .abre { height: 460vh; }
+  :global(.mov) .fija { position: sticky; top: 0; }
+  :global(.mov) canvas { display: block; }
+  .arriba { position: absolute; z-index: 3; inset: 0 0 auto; }
+  .t { position: absolute; z-index: 2; left: max(5vw, 18px); top: 17%; width: 31vw; font-size: clamp(38px, 4.5vw, 84px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 750; text-wrap: balance; }
+  .d { position: absolute; z-index: 2; right: max(5vw, 18px); width: 22vw; min-width: 230px; top: 40%; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; font-weight: 500; }
+  .d a { display: inline-block; margin-top: 12px; font-weight: 700; }
+  .pista { position: absolute; z-index: 2; left: max(5vw, 18px); bottom: 24px; max-width: 28vw; font-weight: 500; }
+  :global(.mov) .t, :global(.mov) .d, :global(.mov) .pista { opacity: var(--o, 0); transform: translateY(calc(var(--y, 0) * 1px)); visibility: var(--v, hidden); }
+  :global(.mov) [data-a='0'] { --o: 1; --v: visible; }
+  .final .d { top: auto; bottom: 11%; }
+  .banda { display: none; }
+  :global(html:not(.mov)) .sm { display: none; }
+  @media (max-width: 900px) {
+    .fija { background-size: auto 56%; background-position: 53% calc(100% - 110px); background-color: #b7b2a8; }
+    .fija::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(var(--corte, 30vh) + 34px); background: linear-gradient(#b7b2a8 calc(100% - 44px), #b7b2a800); }
+    .fija::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 112px; background: var(--tinta); }
+    .t { top: 76px; width: auto; right: 18px; font-size: clamp(34px, min(11.4vw, 6.4svh), 72px); max-width: 11ch; text-wrap: wrap; }
+    .d { left: max(5vw, 18px); right: max(5vw, 18px); width: auto; top: auto !important; bottom: 0 !important; height: 112px; padding-top: 14px; color: var(--claro); font-size: 16.5px; line-height: 1.42; }
+    .d a { margin-top: 6px; }
+    .pista { display: none; }
+    :global(.mov) .banda { display: block; }
+  }
+  @media (max-width: 600px) { .t { top: 98px; } }
+</style>
+
+<script>
+  // @ts-nocheck
+  const N = 45, W = 1280, H = 720, BANDA = 110;
+  const abre = document.querySelector('.abre'), caja = document.querySelector('.fija');
+  if (abre && caja && document.documentElement.classList.contains('mov')) {
+    const lienzo = caja.querySelector('canvas'), c = lienzo.getContext('2d'), titulo = caja.querySelector('h1'), fotos = [];
+    const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+    let ahora = 0, meta = 0, vivo = false;
+    const lista = (i) => { for (let d = 0; d < N; d++) { if (fotos[i - d]?.ok) return fotos[i - d]; if (fotos[i + d]?.ok) return fotos[i + d]; } };
+    const pinta = () => {
+      const im = lista(Math.round(ahora * (N - 1)));
+      if (!im) return;
+      const w = lienzo.width, h = lienzo.height, k = im.naturalWidth / W, dpr = w / caja.clientWidth, estrecho = caja.clientWidth <= 900;
+      // En pantallas estrechas la imagen va debajo de tres líneas de título.
+      const libre = estrecho ? h - (BANDA + titulo.offsetTop + 3 * parseFloat(getComputedStyle(titulo).fontSize) + 4) * dpr : 0;
+      const z = estrecho ? Math.max(0.3 * dpr, Math.min(w / 600, libre / H)) : Math.max(w / W, h / H);
+      const sw = Math.min(W, w / z), sx = lim((estrecho ? 680 : W / 2) - sw / 2, 0, W - sw), dh = H * z;
+      const y = estrecho ? h - dh - BANDA * dpr : (h - dh) / 2;
+      if (estrecho) caja.style.setProperty('--corte', Math.max(0, y / dpr) + 'px');
+      c.imageSmoothingQuality = 'high';
+      if (y > 0) c.drawImage(im, sx * k, 0, sw * k, 2, 0, 0, w, y + 1);
+      c.drawImage(im, sx * k, 0, sw * k, H * k, 0, y, w, dh);
+    };
+    const textos = [...caja.querySelectorAll('[data-a]')].map((e) => ({ e, a: +e.dataset.a, b: +e.dataset.b }));
+    const escribe = () => textos.forEach(({ e, a, b }) => {
+      const entra = a ? lim((ahora - a) / 0.05) : 1, sale = b > 1 ? 1 : lim((b + 0.05 - ahora) / 0.05), o = Math.min(entra, sale);
+      e.style.setProperty('--o', o);
+      e.style.setProperty('--v', o > 0.02 ? 'visible' : 'hidden');
+      e.style.setProperty('--y', ((1 - entra) * 28 - (1 - sale) * 28).toFixed(1));
+    });
+    const paso = () => {
+      ahora += (meta - ahora) * 0.16;
+      if (Math.abs(meta - ahora) < 0.0006) ahora = meta;
+      pinta(); escribe();
+      if (ahora !== meta) requestAnimationFrame(paso); else vivo = false;
+    };
+    const lee = () => {
+      const r = abre.getBoundingClientRect();
+      meta = lim(-r.top / (r.height - caja.clientHeight));
+      if (!vivo && meta !== ahora) { vivo = true; requestAnimationFrame(paso); }
+    };
+    const mide = () => { const d = Math.min(devicePixelRatio || 1, 2); lienzo.width = caja.clientWidth * d; lienzo.height = caja.clientHeight * d; pinta(); };
+    const carga = (i) => new Promise((ok) => {
+      const im = new Image(); fotos[i] = im;
+      im.onload = () => { im.ok = true; pinta(); ok(); }; im.onerror = ok;
+      im.src = `/candado/${String(i).padStart(2, '0')}.webp`;
+    });
+    new ResizeObserver(mide).observe(caja);
+    addEventListener('scroll', lee, { passive: true });
+    document.fonts?.ready.then(pinta);
+    (async () => {
+      await carga(0); lee();
+      for (const s of [8, 4, 2, 1]) { const t = []; for (let i = 0; i < N; i += s) if (!fotos[i]) t.push(carga(i)); await Promise.all(t); }
+    })();
+  }
+</script>

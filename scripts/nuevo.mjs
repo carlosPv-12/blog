@@ -1,5 +1,5 @@
-// Crea un borrador: npm run nuevo -- "Título del texto" [articulo|writeup] [es|en]
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+// Crea un borrador en borradores/ (no se sube a GitHub): npm run nuevo -- "Título del texto" [articulo|writeup] [es|en]
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 
 const [title, type = 'writeup', lang = 'es'] = process.argv.slice(2);
 if (!title || !['articulo', 'writeup'].includes(type) || !['es', 'en'].includes(lang)) {
@@ -7,7 +7,8 @@ if (!title || !['articulo', 'writeup'].includes(type) || !['es', 'en'].includes(
   process.exit(1);
 }
 const slug = title.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const file = `src/content/posts/${lang}/${slug}.md`;
+const file = `borradores/${lang}/${slug}.md`;
+mkdirSync(`borradores/${lang}`, { recursive: true });
 if (existsSync(file)) {
   console.error(`Ya existe ${file}`);
   process.exit(1);
@@ -19,4 +20,4 @@ const body = readFileSync('plantillas/writeup.md', 'utf8')
   .replace('{{fecha}}', date)
   .replace('{{tipo}}', type);
 writeFileSync(file, body);
-console.log(`Creado ${file}. Cuando esté listo, cambia "draft: true" por "draft: false".`);
+console.log(`Creado ${file}. Cuando esté listo: npm run publicar -- ${slug}`);

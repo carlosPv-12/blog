@@ -2,7 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../data/site';
 
 export type Post = CollectionEntry<'posts'>;
-// Los borradores se ven con `npm run dev`, nunca en la web publicada.
+// Los borradores viven en `borradores/`, que no se sube a GitHub. Se ven solo con `npm run dev`.
 const showDrafts = import.meta.env.DEV || process.env.SHOW_DRAFTS === '1';
 
 export const langOf = (p: Post) => p.id.split('/')[0] as Lang;
@@ -10,7 +10,8 @@ export const slugOf = (p: Post) => p.id.split('/').slice(1).join('/');
 
 export async function getPosts(lang: Lang, type?: Post['data']['type']) {
   const all = await getCollection('posts', (p) => showDrafts || !p.data.draft);
-  return all
+  const drafts = showDrafts ? ((await getCollection('borradores')) as unknown as Post[]) : [];
+  return [...all, ...drafts]
     .filter((p) => langOf(p) === lang && (!type || p.data.type === type))
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }

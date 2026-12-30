@@ -2,3 +2,5 @@ node_modules/
 dist/
 .astro/
 .env
+# Textos sin publicar: el repositorio es público
+borradores/

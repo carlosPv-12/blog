@@ -56,36 +56,36 @@ const list = view === 'articulo' || view === 'writeup' ? await getPosts(lang, vi
 
 {view === 'about' && (
   <Base lang={lang} title={s.about} section="about" alternate={alternate}>
-    <h1 class="page-title">{s.about}</h1>
-    <div class="prose">
-      {about[lang].paragraphs.map((p) => <p>{p}</p>)}
-      <h2>{about[lang].toolsTitle}</h2>
-      <ul class="stack">{tools.map((x) => <li>{x}</li>)}</ul>
-      <p><a href={links.linkedin}>LinkedIn</a> {lang === 'es' ? 'y' : 'and'} <a href={links.github}>GitHub</a></p>
+    <div class="articulo">
+      <header><h1>{s.about}</h1></header>
+      <div class="texto">
+        {about[lang].paragraphs.map((p) => <p>{p}</p>)}
+        <h2>{about[lang].toolsTitle}</h2>
+        <p>{tools.join(', ')}.</p>
+        <p><a href={links.linkedin}>LinkedIn</a> {lang === 'es' ? 'y' : 'and'} <a href={links.github}>GitHub</a></p>
+      </div>
     </div>
   </Base>
 )}
 
 {view === 'post' && post && rendered && (
   <Base lang={lang} title={post.data.title} description={post.data.description} section={post.data.type} alternate={alternate} type="article" noindex={post.data.draft}>
-    <article class="article">
+    <article class="articulo">
       <header>
-        <a class="back" href={path(lang, slugs[lang][post.data.type])}>{s.back} {s.nav[post.data.type].toLowerCase()}</a>
         <h1>{post.data.title}</h1>
-        <p class="lead">{post.data.description}</p>
-        <p class="meta">
-          <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, lang)}</time>
-          <span>{s.minutes(readingMinutes(post.body))}</span>
-          {post.data.draft && <span class="tag draft">{s.draft}</span>}
+        <p>
+          <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, lang)}</time>, {s.minutes(readingMinutes(post.body))}
+          {post.data.draft && ` (${s.draft})`}
         </p>
+        {toc.length > 4 && (
+          <nav class="indice" aria-label={s.contents}>
+            <strong>{s.contents}</strong>
+            <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+          </nav>
+        )}
+        <p><a href={path(lang, slugs[lang][post.data.type])}>{s.back} {s.nav[post.data.type].toLowerCase()}</a></p>
       </header>
-      {toc.length > 1 && (
-        <nav class="toc" aria-label={s.contents}>
-          <h2>{s.contents}</h2>
-          <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
-        </nav>
-      )}
-      <div class="prose"><rendered.Content /></div>
+      <div class="texto"><rendered.Content /></div>
     </article>
   </Base>
 )}

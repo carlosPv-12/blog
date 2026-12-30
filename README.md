@@ -37,21 +37,29 @@ Recomendado: verifica el dominio en tu cuenta de GitHub (Settings de tu perfil �
 
 ## Escribir
 
+El repositorio es público: todo lo que subes se puede leer, aunque no salga en la web. Por eso los borradores viven en `borradores/`, una carpeta que **no se sube a GitHub** (tampoco tiene copia ahí).
+
 ```powershell
-npm run nuevo -- "Mi primer writeup"              # writeup en español
-npm run nuevo -- "Week one" articulo en           # artículo en inglés
+npm run nuevo -- "Mi primer writeup"              # borrador de writeup en español
+npm run nuevo -- "Week one" articulo en           # borrador de artículo en inglés
+npm run dev                                       # los borradores se ven solo aquí
+npm run publicar -- mi-primer-writeup             # lo pasa a la web (los dos idiomas)
 ```
-- Cambia `draft: true` por `draft: false` cuando quieras publicarlo, y haz `git push`.
-- Para enlazar las dos versiones de un texto, dales **el mismo nombre de archivo** en `es/` y `en/`.
+Después: `git add .`, `git commit -m "post: ..."` y `git push`.
+
+Para enlazar las dos versiones de un texto, dales **el mismo nombre de archivo** en `es/` y `en/`.
 
 ## Cambiar cosas
 
 | Qué | Dónde |
 | --- | --- |
-| Textos, hitos de la ruta, proyectos, "Sobre mí" | `src/data/site.ts` |
+| **Tu progreso** (los pines de la portada) | `pins` y `updated`, arriba en `src/data/site.ts` |
+| Textos, recorrido del año, proyectos, "Sobre mí" | `src/data/site.ts` |
 | Marcar un hito conseguido | `done: true` en ese hito |
-| Colores y tipografía | `src/styles/global.css` (arriba del todo) |
+| Colores y letra | `src/styles/global.css` (arriba del todo) |
+| El candado | `src/components/Candado.astro`; las 45 imágenes, en `public/candado/` |
 
-## Antes de publicar un writeup
+## Antes de publicar
 - Sin contraseñas, respuestas literales de retos ni datos de terceros.
+- Sin días y lugares exactos de dónde vas a estar.
 - Respeta las normas de la plataforma (algunas no permiten publicar soluciones).

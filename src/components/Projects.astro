@@ -1,20 +1,12 @@
 ---
-import { projects, t, type Lang } from '../data/site';
-const { lang, heading = 'h2' } = Astro.props as { lang: Lang; heading?: 'h2' | 'h3' };
-const H = heading;
+import { projects, type Lang } from '../data/site';
+const { lang } = Astro.props as { lang: Lang };
 ---
-<ul class="projects">
+<dl class="obra">
   {projects.map((p) => (
-    <li>
-      <div>
-        <H>{p.name}</H>
-        <p class="state">{p[lang].state}</p>
-      </div>
-      <div>
-        <p>{p[lang].text}</p>
-        <ul class="stack">{p.stack.map((x) => <li>{x}</li>)}</ul>
-        {p.repo && <a href={p.repo}>{t[lang].repo}</a>}
-      </div>
-    </li>
+    <div>
+      <dt>{p.repo ? <a href={p.repo}>{p.name}</a> : p.name}</dt>
+      <dd><p>{p[lang]}</p><p>{p.stack.join(', ')}</p></dd>
+    </div>
   ))}
-</ul>
+</dl>

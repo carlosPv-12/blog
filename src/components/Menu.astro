@@ -1,0 +1,17 @@
+---
+import { author, t, home, path, slugs, type Lang } from '../data/site';
+import { getPosts } from '../lib/posts';
+interface Props { lang: Lang; alternate?: string; section?: string }
+const { lang, alternate, section } = Astro.props;
+const s = t[lang];
+const other: Lang = lang === 'es' ? 'en' : 'es';
+// "Writeups" aparece en el menú cuando haya al menos uno publicado.
+const keys = (['articulo', 'writeup', 'projects', 'about'] as const);
+const visible = (await getPosts(lang, 'writeup')).length ? keys : keys.filter((k) => k !== 'writeup');
+---
+<nav class="menu b" aria-label="Principal">
+  <a class="marca" href={home(lang)}>{author}</a>
+  <span class="corte" aria-hidden="true"></span>
+  {visible.map((k) => <a href={path(lang, slugs[lang][k])} aria-current={section === k ? 'page' : undefined}>{s.nav[k]}</a>)}
+  <a class="idioma" href={alternate ?? home(other)} lang={other}>{s.other}</a>
+</nav>
