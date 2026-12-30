@@ -1,35 +1,25 @@
 ---
-title: Mi plan para 2027
-description: Un año para aprender seguridad ofensiva e inteligencia artificial, publicando lo que aprendo por el camino.
+title: "Mi plan para 2027: entender, no solo pedir"
+description: "Un año para aprender ciberseguridad e inteligencia artificial entendiendo de verdad lo que hago."
 date: 2026-12-30
 tags: [plan, aprender en público]
-draft: true
+draft: false
 ---
 
-Acabo de terminar Desarrollo de Aplicaciones Multiplataforma. Sé construir aplicaciones; en 2027 quiero aprender a romperlas, y sobre todo a proteger las que usan inteligencia artificial.
+Cada pocos días sale otro hackeo en las noticias, y me quedo con la misma pregunta: ¿cómo lo han hecho? Es lo que más me intriga, y por eso 2027 va de ciberseguridad e inteligencia artificial.
+
+## De dónde vengo
+
+De una vida normal, sin mucho que contar. Acabo de terminar Desarrollo de Aplicaciones Multiplataforma y sé construir aplicaciones. Ahora quiero saber cómo se rompen y, sobre todo, cómo protegerlas. Lo interesante empieza aquí, porque voy a aprender cosas que de verdad me gustan.
 
 ## Qué quiero conseguir
 
-- Manejarme en **seguridad ofensiva**: encontrar fallos en aplicaciones web con permiso y explicarlos bien.
-- Entender cómo se **ataca y se defiende un sistema con IA**, por ejemplo cuando alguien cuela instrucciones escondidas para que un asistente haga lo que no debe.
-- Aprobar el **B2 First** de inglés en junio.
-- Tener **proyectos publicados** que se puedan abrir y probar.
+No me importan tanto los títulos ni las credenciales. Por el camino habrá certificaciones, pero no son la meta: quiero aplicar lo que aprenda en mis proyectos, de forma profesional, y en mi día a día.
 
-## Cómo lo voy a hacer
+## Lo que más me cuesta
 
-Unas seis horas y media de lunes a viernes, repartidas entre ciberseguridad, programación, IA, inglés y portfolio. Los domingos reviso la semana con un compañero.
-
-| Cuándo | En qué me centro |
-| --- | --- |
-| Enero | Python, Linux y primeros retos web |
-| Primavera | Certificaciones de Hack The Box y mi propio laboratorio de ataques a modelos de IA |
-| Verano | B2 First y revisar la seguridad de mis proyectos |
-| Otoño | Seguridad ofensiva de la IA y, si sale, mi primera charla |
+Delego demasiado en la IA. Me saca del paso, pero a veces acabo con algo que funciona y que no sabría explicar. Quiero darle la vuelta: que me ayude a entender, no que entienda por mí.
 
 ## Qué vas a encontrar aquí
 
-Cada semana, una nota corta con lo que he aprendido. Y *writeups*: explicaciones paso a paso de cómo resolví un reto, incluidos los sitios donde me atasqué.
-
-## Una regla
-
-Todo lo que pruebe será en laboratorios o en sistemas donde tenga permiso. Saber atacar solo sirve si es para proteger.
+Lo que aprenda, lo que construya y dónde me atasque. Lo más difícil era empezar, y este es el primer paso.

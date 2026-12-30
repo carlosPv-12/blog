@@ -1,35 +1,25 @@
 ---
-title: My plan for 2027
-description: One year to learn offensive security and artificial intelligence, publishing what I learn along the way.
+title: "My plan for 2027: understanding, not just asking"
+description: "A year to learn cybersecurity and artificial intelligence while truly understanding what I do."
 date: 2026-12-30
 tags: [plan, learning in public]
-draft: true
+draft: false
 ---
 
-I have just finished a higher degree in Multiplatform Application Development. I know how to build applications; in 2027 I want to learn how to break them, and above all how to protect the ones that use artificial intelligence.
+Every few days there is another hack in the news, and I am left with the same question: how did they do it? It is what intrigues me the most, and that is why 2027 is about cybersecurity and artificial intelligence.
+
+## Where I come from
+
+A normal life, without much to tell. I have just finished a higher degree in Multiplatform Application Development and I know how to build applications. Now I want to know how they are broken and, above all, how to protect them. The interesting part starts here, because I am going to learn things I really enjoy.
 
 ## What I want to achieve
 
-- Get comfortable with **offensive security**: finding flaws in web applications, with permission, and explaining them well.
-- Understand how an **AI system is attacked and defended**, for example when someone slips in hidden instructions so that an assistant does something it should not.
-- Pass the **B2 First** English exam in June.
-- Have **published projects** that anyone can open and try.
+I do not care that much about titles or credentials. There will be certifications along the way, but they are not the goal: I want to apply what I learn professionally in my projects, and in my daily life.
 
-## How I will do it
+## What I find hardest
 
-Around six and a half hours from Monday to Friday, split between security, programming, AI, English and portfolio. On Sundays I review the week with a partner.
-
-| When | My focus |
-| --- | --- |
-| January | Python, Linux and first web challenges |
-| Spring | Hack The Box certifications and my own lab for attacking AI models |
-| Summer | B2 First and a security review of my own projects |
-| Autumn | Offensive AI security and, with luck, my first talk |
+I delegate too much to AI. It gets me unstuck, but sometimes I end up with something that works and that I could not explain. I want to turn that around: AI should help me understand, not understand for me.
 
 ## What you will find here
 
-A short weekly note on what I learned. And *writeups*: step by step explanations of how I solved a challenge, including where I got stuck.
-
-## One rule
-
-Everything I try will be in labs or on systems where I have permission. Knowing how to attack is only worth it if it is used to protect.
+What I learn, what I build and where I get stuck. The hardest part was getting started, and this is the first step.
