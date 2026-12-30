@@ -31,9 +31,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL('/og.png', Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
-    {portada && <link rel="preload" as="image" href="/candado/00.webp" />}
-    {/* Sin animaciones si la persona las tiene desactivadas en su sistema */}
-    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('mov');</script>
   </head>
   <body>
     <a class="skip" href="#content">{s.skip}</a>

@@ -1,110 +1,104 @@
 ---
-// Portada: 45 imágenes de un candado que avanzan y retroceden con el scroll.
+// Portada: un candado en 3D que se abre y se desmonta solo al entrar. No hay que bajar para verlo.
 import Menu from './Menu.astro';
 import { t, type Lang } from '../data/site';
 const { lang, leer } = Astro.props as { lang: Lang; leer?: string };
 const s = t[lang];
 ---
 <header class="abre">
-  <div class="fija">
-    <canvas aria-hidden="true"></canvas>
-    <div class="arriba"><Menu lang={lang} /></div>
-    <h1 class="t" data-a="0" data-b=".17">{s.headline}</h1>
-    <p class="d" data-a="0" data-b=".17">{s.intro}</p>
-    <p class="pista sm" data-a="0" data-b=".12">{s.hint}</p>
-    <p class="d sm banda" data-a=".24" data-b=".77" aria-hidden="true">{s.hint}</p>
-    <p class="t sm" data-a=".24" data-b=".42">{s.phrases[0]}</p>
-    <p class="t sm" data-a=".49" data-b=".67">{s.phrases[1]}</p>
-    <div class="final sm">
-      <p class="t" data-a=".75" data-b="2">{s.phrases[2]}</p>
-      <p class="d" data-a=".82" data-b="2">{s.closing}{leer && <><br /><a href={leer}>{s.read}</a></>}</p>
+  <div class="arriba"><Menu lang={lang} /></div>
+  <div class="texto">
+    <h1>{s.headline}</h1>
+    <p class="intro">{s.intro}</p>
+    <p class="pregunta">{s.question}</p>
+    <div class="acciones">
+      {leer && <a class="leer" href={leer}>{s.read}</a>}
+      <button type="button" class="pieza" data-montar={s.assemble} data-desmontar={s.disassemble} hidden>{s.assemble}</button>
     </div>
+    <p class="pista" hidden>{s.hint}</p>
   </div>
+  <div class="taller"><img alt="" data-src="/candado.webp" hidden /></div>
 </header>
 
 <style>
-  .abre { position: relative; background: #a5a097; }
-  .fija { position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; background: #a5a097 url(/candado/00.webp) 50% 100% / cover no-repeat; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
-  :global(.mov) .abre { height: 460vh; }
-  :global(.mov) .fija { position: sticky; top: 0; }
-  :global(.mov) canvas { display: block; }
-  .arriba { position: absolute; z-index: 3; inset: 0 0 auto; }
-  .t { position: absolute; z-index: 2; left: max(5vw, 18px); top: 17%; width: 31vw; font-size: clamp(38px, 4.5vw, 84px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 750; text-wrap: balance; }
-  .d { position: absolute; z-index: 2; right: max(5vw, 18px); width: 22vw; min-width: 230px; top: 40%; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; font-weight: 500; }
-  .d a { display: inline-block; margin-top: 12px; font-weight: 700; }
-  .pista { position: absolute; z-index: 2; left: max(5vw, 18px); bottom: 24px; max-width: 28vw; font-weight: 500; }
-  :global(.mov) .t, :global(.mov) .d, :global(.mov) .pista { opacity: var(--o, 0); transform: translateY(calc(var(--y, 0) * 1px)); visibility: var(--v, hidden); }
-  :global(.mov) [data-a='0'] { --o: 1; --v: visible; }
-  .final .d { top: auto; bottom: 11%; }
-  .banda { display: none; }
-  :global(html:not(.mov)) .sm { display: none; }
-  @media (max-width: 900px) {
-    .fija { background-size: auto 56%; background-position: 53% calc(100% - 110px); background-color: #b7b2a8; }
-    .fija::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(var(--corte, 30vh) + 34px); background: linear-gradient(#b7b2a8 calc(100% - 44px), #b7b2a800); }
-    .fija::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 112px; background: var(--tinta); }
-    .t { top: 76px; width: auto; right: 18px; font-size: clamp(34px, min(11.4vw, 6.4svh), 72px); max-width: 11ch; text-wrap: wrap; }
-    .d { left: max(5vw, 18px); right: max(5vw, 18px); width: auto; top: auto !important; bottom: 0 !important; height: 112px; padding-top: 14px; color: var(--claro); font-size: 16.5px; line-height: 1.42; }
-    .d a { margin-top: 6px; }
-    .pista { display: none; }
-    :global(.mov) .banda { display: block; }
+  .abre {
+    display: grid; grid-template: auto 1fr / minmax(0, 38%) minmax(0, 1fr);
+    height: clamp(560px, calc(100vh - 132px), 900px); height: clamp(560px, calc(100svh - 132px), 900px);
+    overflow: hidden;
+    /* luz de ventana, pared y mesa */
+    background:
+      linear-gradient(112deg, transparent 56%, #fff3 58% 63%, transparent 65% 68%, #fff3 70% 77%, transparent 79%),
+      radial-gradient(60% 45% at 68% 88%, #fff5, transparent 70%),
+      linear-gradient(180deg, #a9a59b 0%, #b9b5ac 58%, #c3c0b8 66%, #cbc8c1 100%);
   }
-  @media (max-width: 600px) { .t { top: 98px; } }
+  .arriba { grid-area: 1 / 1 / 2 / 3; position: relative; z-index: 2; }
+  .texto { grid-area: 2 / 1; align-self: center; padding: 0 0 6vh max(5vw, 18px); position: relative; z-index: 2; }
+  h1 { font-size: clamp(40px, 5vw, 84px); line-height: 0.98; letter-spacing: -0.045em; }
+  .intro { margin-top: 26px; max-width: 34ch; font-weight: 500; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.45; }
+  .pregunta { margin-top: 18px; font-weight: 750; font-size: clamp(19px, 1.7vw, 25px); letter-spacing: -0.02em; line-height: 1.2; max-width: 26ch; }
+  .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 28px; }
+  .leer { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; background: var(--tinta); color: var(--claro); font-weight: 700; text-decoration: none; }
+  .leer:hover { background: #38342b; }
+  .pieza { min-height: 48px; padding: 0 2px; border: 0; background: none; color: inherit; font: 700 17px/1 var(--sans); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--laton); cursor: pointer; }
+  .pieza:hover { text-decoration-color: currentColor; }
+  .pista { margin-top: 14px; font-size: 15px; font-weight: 500; }
+  [hidden] { display: none !important; }
+  .taller { grid-area: 1 / 2 / 3 / 3; position: relative; min-height: 0; margin: 62px 0 8px; }
+  .taller :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; opacity: 0; transition: opacity 0.35s; }
+  .taller :global(canvas:active) { cursor: grabbing; }
+  .taller.lista :global(canvas) { opacity: 1; }
+  .taller img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  @media (max-width: 900px) {
+    .abre { display: flex; flex-direction: column; height: clamp(600px, calc(100vh - 96px), 980px); height: clamp(600px, calc(100svh - 96px), 980px); }
+    /* el texto se reparte: título arriba del candado y el resto debajo */
+    .texto { display: contents; }
+    h1 { order: 1; position: relative; z-index: 2; padding: 6px 18px 0; font-size: clamp(36px, min(11vw, 6.6svh), 72px); max-width: 12ch; }
+    .taller { order: 2; flex: 1 1 0; margin: 4px 0; }
+    .intro { order: 3; margin: 0; padding: 0 18px; max-width: 46ch; font-size: 16.5px; line-height: 1.42; }
+    .acciones { order: 4; margin: 0; padding: 14px 18px 18px; }
+    .pregunta, .pista { display: none; }
+  }
+  @media (max-width: 600px) and (max-height: 700px) {
+    .abre { height: clamp(640px, calc(100svh - 48px), 700px); }
+    .intro { font-size: 15px; }
+    .acciones { gap: 8px 16px; padding-block: 10px 14px; }
+    .leer { padding: 0 16px; }
+  }
+  /* móvil tumbado: texto a un lado y candado al otro */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .abre { display: grid; grid-template: auto 1fr / minmax(0, 46%) minmax(0, 1fr); height: clamp(330px, 100svh, 520px); }
+    .texto { display: block; padding-bottom: 12px; }
+    h1 { padding: 0; font-size: 34px; }
+    .intro { margin-top: 10px; padding: 0; font-size: 14.5px; }
+    .acciones { margin-top: 12px; padding: 0; }
+    .taller { margin: 48px 0 6px; }
+  }
 </style>
 
 <script>
-  // @ts-nocheck
-  const N = 45, W = 1280, H = 720, BANDA = 110;
-  const abre = document.querySelector('.abre'), caja = document.querySelector('.fija');
-  if (abre && caja && document.documentElement.classList.contains('mov')) {
-    const lienzo = caja.querySelector('canvas'), c = lienzo.getContext('2d'), titulo = caja.querySelector('h1'), fotos = [];
-    const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-    let ahora = 0, meta = 0, vivo = false;
-    const lista = (i) => { for (let d = 0; d < N; d++) { if (fotos[i - d]?.ok) return fotos[i - d]; if (fotos[i + d]?.ok) return fotos[i + d]; } };
-    const pinta = () => {
-      const im = lista(Math.round(ahora * (N - 1)));
-      if (!im) return;
-      const w = lienzo.width, h = lienzo.height, k = im.naturalWidth / W, dpr = w / caja.clientWidth, estrecho = caja.clientWidth <= 900;
-      // En pantallas estrechas la imagen va debajo de tres líneas de título.
-      const libre = estrecho ? h - (BANDA + titulo.offsetTop + 3 * parseFloat(getComputedStyle(titulo).fontSize) + 4) * dpr : 0;
-      const z = estrecho ? Math.max(0.3 * dpr, Math.min(w / 600, libre / H)) : Math.max(w / W, h / H);
-      const sw = Math.min(W, w / z), sx = lim((estrecho ? 680 : W / 2) - sw / 2, 0, W - sw), dh = H * z;
-      const y = estrecho ? h - dh - BANDA * dpr : (h - dh) / 2;
-      if (estrecho) caja.style.setProperty('--corte', Math.max(0, y / dpr) + 'px');
-      c.imageSmoothingQuality = 'high';
-      if (y > 0) c.drawImage(im, sx * k, 0, sw * k, 2, 0, 0, w, y + 1);
-      c.drawImage(im, sx * k, 0, sw * k, H * k, 0, y, w, dh);
-    };
-    const textos = [...caja.querySelectorAll('[data-a]')].map((e) => ({ e, a: +e.dataset.a, b: +e.dataset.b }));
-    const escribe = () => textos.forEach(({ e, a, b }) => {
-      const entra = a ? lim((ahora - a) / 0.05) : 1, sale = b > 1 ? 1 : lim((b + 0.05 - ahora) / 0.05), o = Math.min(entra, sale);
-      e.style.setProperty('--o', o);
-      e.style.setProperty('--v', o > 0.02 ? 'visible' : 'hidden');
-      e.style.setProperty('--y', ((1 - entra) * 28 - (1 - sale) * 28).toFixed(1));
-    });
-    const paso = () => {
-      ahora += (meta - ahora) * 0.16;
-      if (Math.abs(meta - ahora) < 0.0006) ahora = meta;
-      pinta(); escribe();
-      if (ahora !== meta) requestAnimationFrame(paso); else vivo = false;
-    };
-    const lee = () => {
-      const r = abre.getBoundingClientRect();
-      meta = lim(-r.top / (r.height - caja.clientHeight));
-      if (!vivo && meta !== ahora) { vivo = true; requestAnimationFrame(paso); }
-    };
-    const mide = () => { const d = Math.min(devicePixelRatio || 1, 2); lienzo.width = caja.clientWidth * d; lienzo.height = caja.clientHeight * d; pinta(); };
-    const carga = (i) => new Promise((ok) => {
-      const im = new Image(); fotos[i] = im;
-      im.onload = () => { im.ok = true; pinta(); ok(); }; im.onerror = ok;
-      im.src = `/candado/${String(i).padStart(2, '0')}.webp`;
-    });
-    new ResizeObserver(mide).observe(caja);
-    addEventListener('scroll', lee, { passive: true });
-    document.fonts?.ready.then(pinta);
-    (async () => {
-      await carga(0); lee();
-      for (const s of [8, 4, 2, 1]) { const t = []; for (let i = 0; i < N; i += s) if (!fotos[i]) t.push(carga(i)); await Promise.all(t); }
-    })();
+  const taller = document.querySelector<HTMLElement>('.taller');
+  const boton = document.querySelector<HTMLButtonElement>('.pieza');
+  const pista = document.querySelector<HTMLElement>('.pista');
+  if (taller && boton && pista) {
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    import('../scripts/candado3d.js')
+      .then(({ montar }) => {
+        const candado = montar(taller, {
+          quieto,
+          alCambiar: (abierto: boolean) => { boton.textContent = (abierto ? boton.dataset.montar : boton.dataset.desmontar) ?? ''; },
+        });
+        requestAnimationFrame(() => taller.classList.add('lista'));
+        boton.hidden = false;
+        pista.hidden = false;
+        boton.addEventListener('click', () => candado.pon(!candado.abierto));
+        // Se abre solo, un instante después de aparecer.
+        setTimeout(() => candado.pon(true), quieto ? 0 : 350);
+      })
+      .catch(() => {
+        // Sin 3D (navegador antiguo): queda una imagen.
+        const img = taller.querySelector('img')!;
+        img.src = img.dataset.src!;
+        img.hidden = false;
+      });
   }
 </script>
