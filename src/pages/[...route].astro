@@ -1,0 +1,91 @@
+---
+// Una sola ruta genera todas las páginas en los dos idiomas.
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Home from '../views/Home.astro';
+import PostList from '../components/PostList.astro';
+import Projects from '../components/Projects.astro';
+import { t, slugs, path, about, tools, links, type Lang } from '../data/site';
+import { getPosts, slugOf, formatDate, readingMinutes, type Post } from '../lib/posts';
+
+export async function getStaticPaths() {
+  const langs: Lang[] = ['es', 'en'];
+  const routes: any[] = [];
+  const all = { es: await getPosts('es'), en: await getPosts('en') };
+  for (const lang of langs) {
+    const other: Lang = lang === 'es' ? 'en' : 'es';
+    const prefix = lang === 'es' ? '' : 'en/';
+    routes.push({ params: { route: lang === 'es' ? undefined : 'en' }, props: { lang, view: 'home' } });
+    for (const view of ['articulo', 'writeup', 'projects', 'about'] as const) {
+      routes.push({ params: { route: prefix + slugs[lang][view] }, props: { lang, view, alternate: path(other, slugs[other][view]) } });
+    }
+    for (const post of all[lang]) {
+      const twin = all[other].find((p) => slugOf(p) === slugOf(post));
+      routes.push({
+        params: { route: `${prefix}${slugs[lang][post.data.type]}/${slugOf(post)}` },
+        props: { lang, view: 'post', post, alternate: twin && path(other, slugs[other][twin.data.type], slugOf(twin)) },
+      });
+    }
+  }
+  return routes;
+}
+
+interface Props { lang: Lang; view: 'home' | 'articulo' | 'writeup' | 'projects' | 'about' | 'post'; post?: Post; alternate?: string }
+const { lang, view, post, alternate } = Astro.props;
+const s = t[lang];
+const rendered = post ? await render(post) : null;
+const toc = rendered?.headings.filter((h) => h.depth === 2) ?? [];
+const list = view === 'articulo' || view === 'writeup' ? await getPosts(lang, view) : [];
+---
+{view === 'home' && <Home lang={lang} />}
+
+{(view === 'articulo' || view === 'writeup') && (
+  <Base lang={lang} title={s.nav[view]} section={view} alternate={alternate}>
+    <h1 class="page-title">{s.nav[view]}</h1>
+    <PostList posts={list} lang={lang} empty={s.empty[view]} />
+  </Base>
+)}
+
+{view === 'projects' && (
+  <Base lang={lang} title={s.projects} description={s.projectsIntro} section="projects" alternate={alternate}>
+    <h1 class="page-title">{s.projects}</h1>
+    <p class="page-intro">{s.projectsIntro}</p>
+    <Projects lang={lang} />
+  </Base>
+)}
+
+{view === 'about' && (
+  <Base lang={lang} title={s.about} section="about" alternate={alternate}>
+    <h1 class="page-title">{s.about}</h1>
+    <div class="prose">
+      {about[lang].paragraphs.map((p) => <p>{p}</p>)}
+      <h2>{about[lang].toolsTitle}</h2>
+      <ul class="stack">{tools.map((x) => <li>{x}</li>)}</ul>
+      <p><a href={links.linkedin}>LinkedIn</a> {lang === 'es' ? 'y' : 'and'} <a href={links.github}>GitHub</a></p>
+    </div>
+  </Base>
+)}
+
+{view === 'post' && post && rendered && (
+  <Base lang={lang} title={post.data.title} description={post.data.description} section={post.data.type} alternate={alternate} type="article" noindex={post.data.draft}>
+    <article class="article">
+      <header>
+        <a class="back" href={path(lang, slugs[lang][post.data.type])}>{s.back} {s.nav[post.data.type].toLowerCase()}</a>
+        <h1>{post.data.title}</h1>
+        <p class="lead">{post.data.description}</p>
+        <p class="meta">
+          <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, lang)}</time>
+          <span>{s.minutes(readingMinutes(post.body))}</span>
+          {post.data.draft && <span class="tag draft">{s.draft}</span>}
+        </p>
+      </header>
+      {toc.length > 1 && (
+        <nav class="toc" aria-label={s.contents}>
+          <h2>{s.contents}</h2>
+          <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+        </nav>
+      )}
+      <div class="prose"><rendered.Content /></div>
+    </article>
+  </Base>
+)}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://blog.capeva26.com/sitemap-index.xml

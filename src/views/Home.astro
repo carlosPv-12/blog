@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Route from '../components/Route.astro';
+import PostList from '../components/PostList.astro';
+import Projects from '../components/Projects.astro';
+import { t, links, home, path, slugs, type Lang } from '../data/site';
+import { getPosts } from '../lib/posts';
+const { lang } = Astro.props as { lang: Lang };
+const s = t[lang];
+const posts = (await getPosts(lang)).slice(0, 4);
+---
+<Base lang={lang} alternate={home(lang === 'es' ? 'en' : 'es')}>
+  <section class="hero">
+    <h1>{s.headline}</h1>
+    <div class="hero-side">
+      <p>{s.intro}</p>
+      <p class="actions">
+        <a class="button" href="#ruta">{s.cta}</a>
+        <a href={links.github}>GitHub</a>
+        <a href={links.linkedin}>LinkedIn</a>
+      </p>
+    </div>
+  </section>
+  <Route lang={lang} />
+  <section class="block">
+    <div class="section-head"><h2>{s.latest}</h2></div>
+    <PostList posts={posts} lang={lang} empty={s.empty.all} heading="h3" />
+  </section>
+  <section class="block">
+    <div class="section-head">
+      <h2><a href={path(lang, slugs[lang].projects)}>{s.projects}</a></h2>
+      <p>{s.projectsIntro}</p>
+    </div>
+    <Projects lang={lang} heading="h3" />
+  </section>
+</Base>

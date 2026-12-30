@@ -1,0 +1,23 @@
+{
+  "name": "blog-carlos",
+  "type": "module",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "nuevo": "node scripts/nuevo.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "@fontsource-variable/source-serif-4": "^6.0.2",
+    "astro": "^7.5.4"
+  }
+}

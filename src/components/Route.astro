@@ -1,0 +1,52 @@
+---
+import { milestones, t, type Lang } from '../data/site';
+const { lang } = Astro.props as { lang: Lang };
+const s = t[lang];
+const locale = lang === 'es' ? 'es-ES' : 'en-GB';
+const start = Date.UTC(2027, 0, 1);
+const span = Date.UTC(2028, 0, 1) - start;
+const pos = (iso: string) => ((Date.parse(iso) - start) / span) * 100;
+const months = Array.from({ length: 12 }, (_, i) =>
+  new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, i, 1))).replace('.', ''));
+const day = (iso: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(iso));
+const month = (iso: string) => new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(new Date(iso));
+---
+<section class="route" id="ruta" aria-labelledby="route-title">
+  <div class="section-head">
+    <h2 id="route-title">{s.route}</h2>
+    <p>{s.routeIntro}</p>
+  </div>
+  <div class="axis" aria-hidden="true">
+    <div class="track">
+      <div class="elapsed"></div>
+      <div class="now" hidden><span>{s.today}</span></div>
+      {milestones.map((m, i) => <i class:list={['dot', { fixed: m.fixed, done: m.done }]} data-i={i} style={`left:${pos(m.date)}%`} />)}
+    </div>
+    <ol class="months">{months.map((m) => <li><span>{m}</span></li>)}</ol>
+  </div>
+  <ol class="milestones">
+    {milestones.map((m, i) => (
+      <li data-i={i} class:list={{ done: m.done }}>
+        <time datetime={m.date}>{m.fixed ? day(m.date) : month(m.date)}</time>
+        <h3>{m[lang][0]}</h3>
+        <p>{m[lang][1]}</p>
+        <span class:list={['status', { fixed: m.fixed }]}>{m.done ? s.done : m.fixed ? s.fixed : s.goal}</span>
+      </li>
+    ))}
+  </ol>
+</section>
+<script>
+  const route = document.querySelector('.route');
+  if (route) {
+    const start = Date.UTC(2027, 0, 1), end = Date.UTC(2028, 0, 1), now = Date.now();
+    const pct = Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100));
+    route.querySelector<HTMLElement>('.elapsed')!.style.width = pct + '%';
+    const marker = route.querySelector<HTMLElement>('.now')!;
+    if (pct > 0 && pct < 100) { marker.hidden = false; marker.style.left = pct + '%'; }
+    const link = (i: string, on: boolean) => route.querySelector(`.dot[data-i="${i}"]`)?.classList.toggle('lit', on);
+    route.querySelectorAll<HTMLElement>('.milestones li').forEach((li) => {
+      li.addEventListener('pointerenter', () => link(li.dataset.i!, true));
+      li.addEventListener('pointerleave', () => link(li.dataset.i!, false));
+    });
+  }
+</script>
